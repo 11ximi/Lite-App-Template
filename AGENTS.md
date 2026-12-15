@@ -4,7 +4,7 @@
 
 This desktop app uses a **modular Feature architecture** powered by
 `github.com/egoist/mygo` (pure-Go Native UI, `CGO_ENABLED=0`) and
-`github.com/11ximi/lite-kit`.
+`github.com/11ximi/Lite-Kit`.
 
 - **Put new features ONLY in `internal/features/<feature-name>/`**, implementing
   `framework.Feature` (plus optional `CommandProvider`, `SettingsProvider`,

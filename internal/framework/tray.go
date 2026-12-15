@@ -7,7 +7,7 @@ import (
 	"image/color"
 	"image/png"
 
-	"github.com/11ximi/lite-kit/appkit"
+	"github.com/11ximi/Lite-Kit/appkit"
 	"github.com/egoist/mygo"
 )
 

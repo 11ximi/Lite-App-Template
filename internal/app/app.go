@@ -3,9 +3,9 @@
 package app
 
 import (
-	"github.com/11ximi/lite-app-template/internal/features/demo"
-	"github.com/11ximi/lite-app-template/internal/features/home"
-	"github.com/11ximi/lite-app-template/internal/framework"
+	"github.com/11ximi/Lite-App-Template/internal/features/demo"
+	"github.com/11ximi/Lite-App-Template/internal/features/home"
+	"github.com/11ximi/Lite-App-Template/internal/framework"
 )
 
 // Metadata defines the app identity used across window, tray, settings, and paths.
@@ -14,7 +14,7 @@ var Metadata = framework.Metadata{
 	AppName:    "Lite App",
 	Slug:       "lite-app-template",
 	Summary:    "Pure-Go native desktop app built on MyGo and lite-kit.",
-	RepoURL:    "https://github.com/11ximi/lite-app-template",
+	RepoURL:    "https://github.com/11ximi/Lite-App-Template",
 	Width:      1000,
 	Height:     680,
 	MinWidth:   680,

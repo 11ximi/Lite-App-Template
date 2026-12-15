@@ -1,5 +1,5 @@
 // Package framework provides a modular, feature-oriented desktop application
-// shell built on github.com/11ximi/lite-kit and official github.com/egoist/mygo.
+// shell built on github.com/11ximi/Lite-Kit and official github.com/egoist/mygo.
 //
 // Business capabilities live in isolated packages under internal/features/ and
 // plug into Host via the Feature interface. Keep framework code generic so new
@@ -9,7 +9,7 @@ package framework
 import (
 	"log/slog"
 
-	"github.com/11ximi/lite-kit/appkit"
+	"github.com/11ximi/Lite-Kit/appkit"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/command"
 )

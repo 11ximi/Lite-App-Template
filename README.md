@@ -1,8 +1,8 @@
-# lite-app-template
+# Lite-App-Template
 
 Turnkey pure-Go desktop application framework (GitHub Template) built on
 [MyGo](https://github.com/egoist/mygo) (Native UI, `CGO_ENABLED=0`) and
-[lite-kit](https://github.com/11ximi/lite-kit).
+[lite-kit](https://github.com/11ximi/Lite-Kit).
 
 Click **"Use this template"** (or run `gh repo create`) and start writing
 business features in minutes—window shell, system tray, `Ctrl+K` command
@@ -13,7 +13,7 @@ auto-updates, Git workflow, and multi-platform GitHub Releases are already wired
 
 ### 1. Create a new app from this template
 ```bash
-gh repo create 11ximi/Lite-Notes --template 11ximi/lite-app-template --public --clone
+gh repo create 11ximi/Lite-Notes --template 11ximi/Lite-App-Template --public --clone
 cd Lite-Notes
 ```
 
@@ -67,5 +67,5 @@ make build   # Build native desktop bundle (`go tool mygo build`)
 ## Release Flow
 
 See [RELEASING.md](RELEASING.md). Pushing a matching tag (`git tag v0.1.0 && git push origin v0.1.0`)
-triggers `.github/workflows/release.yml` (backed by `11ximi/lite-kit`), creating
+triggers `.github/workflows/release.yml` (backed by `11ximi/Lite-Kit`), creating
 a Draft Release with `CHANGELOG.md` notes, installers, and signed auto-update manifests.

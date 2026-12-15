@@ -5,7 +5,7 @@ All notable changes to **Lite App** will be documented in this file.
 ## [0.1.0] - 2026-12-15
 
 ### Added
-- Initial pure-Go desktop application built from `11ximi/lite-app-template` and `11ximi/lite-kit`.
+- Initial pure-Go desktop application built from `11ximi/Lite-App-Template` and `11ximi/Lite-Kit`.
 - Modular feature shell with sidebar navigation, `Ctrl+K` Command Palette, system tray, persistent settings, rotating logs, single-instance lock, and signed auto-updates.
 
 ### Notes

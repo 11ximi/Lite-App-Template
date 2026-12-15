@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	"github.com/11ximi/lite-app-template/internal/app"
+	"github.com/11ximi/Lite-App-Template/internal/app"
 )
 
 func main() {

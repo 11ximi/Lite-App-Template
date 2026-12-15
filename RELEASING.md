@@ -1,6 +1,6 @@
 # Release SOP
 
-Follows the shared Lite Desktop Engineering Workflow (`github.com/11ximi/lite-kit/docs/WORKFLOW.md`).
+Follows the shared Lite Desktop Engineering Workflow (`github.com/11ximi/Lite-Kit/docs/WORKFLOW.md`).
 
 ## 1. Three-Way Version Consistency
 Before tagging, these three MUST match identically:

@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/11ximi/lite-app-template/internal/framework"
-	"github.com/11ximi/lite-kit/uikit"
+	"github.com/11ximi/Lite-App-Template/internal/framework"
+	"github.com/11ximi/Lite-Kit/uikit"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/command"

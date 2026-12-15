@@ -1,4 +1,4 @@
-// Command init personalizes a repository created from 11ximi/lite-app-template
+// Command init personalizes a repository created from 11ximi/Lite-App-Template
 // in one step: rewrites Go module paths, app metadata, mygo.config.ts, and docs.
 //
 // Usage:
@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	templateModule = "github.com/11ximi/lite-app-template"
-	templateRepo   = "11ximi/lite-app-template"
+	templateModule = "github.com/11ximi/Lite-App-Template"
+	templateRepo   = "11ximi/Lite-App-Template"
 	templateSlug   = "lite-app-template"
 	templateID     = "app.lite.template"
 	templateName   = "Lite App"

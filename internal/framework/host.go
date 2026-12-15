@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/11ximi/lite-kit/appkit"
-	"github.com/11ximi/lite-kit/uikit"
+	"github.com/11ximi/Lite-Kit/appkit"
+	"github.com/11ximi/Lite-Kit/uikit"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"

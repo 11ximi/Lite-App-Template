@@ -9,7 +9,7 @@ export default () => ({
   // - save mygo-update.key in GitHub Secrets as MYGO_UPDATER_PRIVATE_KEY (never commit it!)
   updates: {
     publicKey: "",
-    github: "11ximi/lite-app-template",
+    github: "11ximi/Lite-App-Template",
   },
   windows: {
     displayName: "Lite App",
