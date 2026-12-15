@@ -6,11 +6,11 @@ tool github.com/egoist/mygo/cmd/mygo
 
 require (
 	github.com/11ximi/Lite-Kit v0.3.0
+	github.com/Cyenoch/mygoicons v0.5.0
 	github.com/egoist/mygo v1.0.0-beta.13
 )
 
 require (
-	github.com/Cyenoch/mygoicons v0.5.0 // indirect
 	github.com/ProtonMail/go-crypto v1.4.1 // indirect
 	github.com/cloudflare/circl v1.6.2 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect

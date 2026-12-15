@@ -13,12 +13,12 @@ import (
 var Metadata = framework.Metadata{
 	AppName:    "Lite App",
 	Slug:       "lite-app-template",
-	Summary:    "Pure-Go native desktop app built on MyGo and lite-kit.",
+	Summary:    "", // leave empty to use the localized template description
 	RepoURL:    "https://github.com/11ximi/Lite-App-Template",
-	Width:      1000,
-	Height:     680,
-	MinWidth:   680,
-	MinHeight:  460,
+	Width:      1100,
+	Height:     720,
+	MinWidth:   720,
+	MinHeight:  500,
 	EnableTray: true,
 }
 

@@ -2,12 +2,10 @@ package framework
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"image/color"
 	"image/png"
 
-	"github.com/11ximi/Lite-Kit/appkit"
 	"github.com/egoist/mygo"
 )
 
@@ -37,7 +35,7 @@ func (h *Host) buildTrayMenu() *mygo.Menu {
 	items := []*mygo.MenuItem{
 		{
 			ID:    "show",
-			Label: "Show " + h.meta.AppName,
+			Label: h.T("tray.show", h.meta.AppName),
 			Click: func(*mygo.MenuItem, *mygo.Window) {
 				if h.win != nil {
 					h.win.Show()
@@ -47,7 +45,7 @@ func (h *Host) buildTrayMenu() *mygo.Menu {
 		},
 		{
 			ID:    "settings",
-			Label: "Settings…",
+			Label: h.T("tray.settings"),
 			Click: func(*mygo.MenuItem, *mygo.Window) {
 				h.Navigate(routeSettings)
 				if h.win != nil {
@@ -58,24 +56,24 @@ func (h *Host) buildTrayMenu() *mygo.Menu {
 		},
 	}
 
-	st := h.updState.Peek()
+	st := h.updates.State()
 	if st.Supported {
 		items = append(items, mygo.Separator())
-		if st.Phase == appkit.PhaseReady {
+		if st.Phase == UpdReady {
 			items = append(items, &mygo.MenuItem{
 				ID:    "update",
-				Label: fmt.Sprintf("Restart to Update (%s)", st.NextVersion),
+				Label: h.T("tray.restartUpdate", st.NextVersion),
 				Click: func(*mygo.MenuItem, *mygo.Window) {
-					h.updater.Relaunch()
+					h.updates.Relaunch()
 				},
 			})
 		} else {
 			items = append(items, &mygo.MenuItem{
 				ID:       "update",
-				Label:    "Check for Updates…",
-				Disabled: st.Phase == appkit.PhaseChecking || st.Phase == appkit.PhaseDownloading,
+				Label:    h.T("tray.checkUpdates"),
+				Disabled: st.Phase == UpdChecking || st.Phase == UpdDownloading,
 				Click: func(*mygo.MenuItem, *mygo.Window) {
-					h.updater.CheckNow(true)
+					h.updates.CheckNow(true)
 				},
 			})
 		}
@@ -85,7 +83,7 @@ func (h *Host) buildTrayMenu() *mygo.Menu {
 		mygo.Separator(),
 		&mygo.MenuItem{
 			ID:    "quit",
-			Label: "Quit " + h.meta.AppName,
+			Label: h.T("tray.quit", h.meta.AppName),
 			Click: func(*mygo.MenuItem, *mygo.Window) {
 				h.quitting = true
 				mygo.App.Quit()

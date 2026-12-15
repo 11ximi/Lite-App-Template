@@ -1,13 +1,19 @@
 # Lite-App-Template
 
-Turnkey pure-Go desktop application framework (GitHub Template) built on
-[MyGo](https://github.com/egoist/mygo) (Native UI, `CGO_ENABLED=0`) and
-[lite-kit](https://github.com/11ximi/Lite-Kit).
+Turnkey pure-Go desktop application template (GitHub Template) built on
+[MyGo](https://github.com/egoist/mygo) (Native UI, `CGO_ENABLED=0`) with a
+**Claude Desktop-inspired design** and [Lite-Kit](https://github.com/11ximi/Lite-Kit)
+as the UI-free `appkit` foundation.
 
 Click **"Use this template"** (or run `gh repo create`) and start writing
-business features in minutes—window shell, system tray, `Ctrl+K` command
+business features in minutes—warm sidebar shell, system tray, `Ctrl+K` command
 palette, persistent settings, rotating logs, single-instance lock, signed
 auto-updates, Git workflow, and multi-platform GitHub Releases are already wired.
+
+> **Existing projects:** you do **not** have to adopt this template or copy its
+> shell/design. Upgrade through the Lite-Kit foundation (MyGo version bump,
+> optional `appkit`/`uikit` primitives) and keep your own product design. This
+> template owns the starter layout, design, scaffolding, and `docs/WORKFLOW.md`.
 
 ## Quickstart (3 Steps)
 
@@ -31,11 +37,35 @@ go tool mygo keygen
 - Paste `mygo-update.pub` into `mygo.config.ts` (`updates.publicKey`)
 - Save `mygo-update.key` into GitHub Repo Settings → Secrets → Actions as `MYGO_UPDATER_PRIVATE_KEY` (already gitignored)
 
+## Design (Claude Desktop-inspired)
+
+The template ships its own design system in `internal/framework/design.go`:
+warm ivory canvas, beige sidebar, terracotta accent, rounded cards, quiet borders,
+plus matching light/dark `ui.Theme` overrides. The Home page uses a centered
+greeting, composer-style command card, and equal-sized suggestion tiles. Features
+reuse the exported presets and helpers (`StyleCard`, `StylePageTitle`,
+`StyleMuted`, `Card`, `SettingsSection`, `SettingRow`, `SettingSwitch`, `Icons`)
+instead of importing Lite-Kit `uikit`.
+
+Template basics included:
+
+- **Chinese / English switching** (`internal/framework/i18n.go`) — updates the
+  shell, features, settings, tray and command palette immediately.
+- **Theme & accent settings** — System / Light / Dark mode plus six built-in
+  accent presets (Terracotta default, Amber, Sage, Ocean, Plum, Rose).
+- **Updates** — manual Check for Updates button and four policies: auto update
+  and restart, auto download with restart reminder, check only (no download), and
+  manual only.
+- **Tern-proportioned `Ctrl+K` command palette** — centered 620×572 panel with a
+  search header, category tabs, grouped result rows and keyboard hint footer.
+- **About** — app identity, version, repository link, and an introduction to the
+  Lite ecosystem (Lite-Kit foundation and Lite-App-Template).
+
 ## How to Develop Features (Modular Plug-In Architecture)
 
 ```text
 internal/
-├── framework/          # Generic desktop host (window, tray, Ctrl+K, updater, settings) — touch rarely
+├── framework/          # Desktop host + Claude Desktop-inspired design system — touch rarely
 ├── features/           # 👈 Write your business features here (1 isolated package per feature)
 │   ├── home/
 │   └── demo/           # Reference example (SearchField + List + CommandProvider + SettingsProvider)
