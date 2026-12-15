@@ -1,16 +1,14 @@
+// Paste the contents of mygo-update.pub here to enable signed updates.
+// Keep mygo-update.key in the MYGO_UPDATER_PRIVATE_KEY release secret.
+const publicKey = "";
+
 export default () => ({
   name: "Lite App",
   identifier: "app.lite.template",
   slug: "lite-app-template",
   version: "0.1.0",
   out: "build",
-  // Generate keys via `go tool mygo keygen`:
-  // - paste mygo-update.pub into publicKey below
-  // - save mygo-update.key in GitHub Secrets as MYGO_UPDATER_PRIVATE_KEY (never commit it!)
-  updates: {
-    publicKey: "",
-    github: "11ximi/Lite-App-Template",
-  },
+  updates: publicKey ? { publicKey, github: "11ximi/Lite-App-Template" } : undefined,
   windows: {
     displayName: "Lite App",
     installDirName: "Lite App",
