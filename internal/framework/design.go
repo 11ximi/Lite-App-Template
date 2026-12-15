@@ -1,7 +1,9 @@
 package framework
 
 import (
+	"encoding/hex"
 	"strconv"
+	"strings"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -42,12 +44,27 @@ var AccentPresets = []AccentPreset{
 	{ID: "rose", Hex: "#B04A6A", HexAlt: "#D486A2"},
 }
 
-// AccentPresetByID returns a preset or the default terracotta preset.
+// customAccent accepts opaque RGB only. Empty means invalid or a preset ID.
+func customAccent(value string) string {
+	value = strings.TrimSpace(value)
+	if len(value) != 7 || value[0] != '#' {
+		return ""
+	}
+	if _, err := hex.DecodeString(value[1:]); err != nil {
+		return ""
+	}
+	return strings.ToUpper(value)
+}
+
+// AccentPresetByID resolves a preset or custom RGB color, defaulting to terracotta.
 func AccentPresetByID(id string) AccentPreset {
 	for _, p := range AccentPresets {
 		if p.ID == id {
 			return p
 		}
+	}
+	if color := customAccent(id); color != "" {
+		return AccentPreset{ID: color, Hex: color, HexAlt: color}
 	}
 	return AccentPresets[0]
 }
@@ -289,6 +306,7 @@ func SettingSwitch(title, description string, on *ui.Signal[bool]) ui.Element {
 // SuggestionCard renders a clickable Claude-style suggestion tile on the Home
 // page. An empty route opens the command palette instead.
 func SuggestionCard(h *Host, title, description string, icon *ui.SVG, route string) ui.Element {
+	size := ui.Current().Size()
 	return ui.ButtonBase().Label(title).OnClick(func() {
 		if route != "" {
 			h.Navigate(route)
@@ -300,6 +318,7 @@ func SuggestionCard(h *Host, title, description string, icon *ui.SVG, route stri
 		s.Basis(0),
 		s.Height(88),
 		s.Padding(14),
+		s.When(func() bool { return size.Get().Width < 840 }, s.Padding(8)),
 		s.Radius(RadiusLG),
 		s.Background(s.Palette.Surface),
 		s.BorderWidth(1),
@@ -311,7 +330,7 @@ func SuggestionCard(h *Host, title, description string, icon *ui.SVG, route stri
 				Icon(icon, 15).Style(s.TextColor(s.Palette.TextMuted))
 				ui.Text(title).Style(s.FontSize(13), s.FontWeight(s.Medium), s.TextColor(s.Palette.Text), s.SingleLine(true))
 			})
-			ui.Text(description).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
+			ui.Text(description).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 		})
 	})
 }

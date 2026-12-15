@@ -53,7 +53,10 @@ func (f *Feature) View(h *framework.Host) {
 				s.MaxWidth(540),
 			)
 
-			// Composer-style card: search or jump anywhere.
+			openSearch := func() {
+				h.OpenCommandPaletteWithQuery(f.prompt.Peek())
+				f.prompt.Set("")
+			}
 			ui.Column().Style(
 				s.Width(s.Fill),
 				s.MaxWidth(640),
@@ -66,16 +69,12 @@ func (f *Feature) View(h *framework.Host) {
 			).Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
 					framework.Icon(framework.Icons.Search(), 16).Style(s.TextColor(s.Palette.TextMuted))
-					ui.TextInput(f.prompt).Placeholder(h.T("home.placeholder")).OnSubmit(func() {
-						h.OpenCommandPalette()
-					}).Style(s.Grow(1), s.Height(30), s.FontSize(14), s.Background(s.Transparent), s.BorderWidth(0), s.PaddingX(0))
+					ui.TextInput(f.prompt).Placeholder(h.T("home.placeholder")).OnSubmit(openSearch).Label(h.T("home.placeholder")).Style(s.Grow(1), s.Height(30), s.FontSize(14), s.Background(s.Transparent), s.BorderWidth(0), s.PaddingX(0))
 				})
 				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(8)).Children(func() {
 					ui.Text(h.T("home.hint")).Style(framework.StyleCaption)
 					ui.Spacer()
-					ui.PrimaryButton(h.T("home.openPalette")).Style(framework.StylePrimaryButton).OnClick(func() {
-						h.OpenCommandPalette()
-					})
+					ui.PrimaryButton(h.T("home.openPalette")).Style(framework.StylePrimaryButton).OnClick(openSearch)
 				})
 			})
 

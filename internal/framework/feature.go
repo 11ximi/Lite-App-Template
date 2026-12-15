@@ -73,7 +73,7 @@ type CoreSettings struct {
 	CloseToTray  bool   `json:"close_to_tray"`
 	Language     string `json:"language"`      // "en" or "zh"
 	Theme        string `json:"theme"`         // "system", "light" or "dark"
-	Accent       string `json:"accent"`        // see AccentPresets
+	Accent       string `json:"accent"`        // AccentPresets ID or #RRGGBB
 	UpdatePolicy string `json:"update_policy"` // see UpdatePolicy* constants
 }
 
@@ -103,6 +103,12 @@ func (h *Host) Navigate(routeID string) {
 
 // OpenCommandPalette opens the global searchable Ctrl+K command palette.
 func (h *Host) OpenCommandPalette() {
+	h.OpenCommandPaletteWithQuery("")
+}
+
+// OpenCommandPaletteWithQuery starts the command search with the given text.
+func (h *Host) OpenCommandPaletteWithQuery(query string) {
+	h.palette.query.Set(query)
 	h.palette.open.Set(true)
 }
 
@@ -117,11 +123,11 @@ func (h *Host) Toast(msg string) {
 	})
 }
 
-// SetStatus updates the short status line shown at the bottom of the sidebar.
+// SetStatus shows feature feedback without a persistent sidebar footer.
 func (h *Host) SetStatus(msg string) {
-	h.post(func() {
-		h.statusText.Set(msg)
-	})
+	if msg != "" {
+		h.Toast(msg)
+	}
 }
 
 // Language returns the active UI language code ("en" or "zh").
@@ -140,7 +146,6 @@ func (h *Host) SetLanguage(lang string) {
 	if h.langIdx.Peek() != idx {
 		h.langIdx.Set(idx)
 	}
-	h.statusText.Set("")
 	h.refreshTrayMenu()
 }
 

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"runtime"
 	"strings"
 	"sync"
 
@@ -50,16 +51,7 @@ func normalizeCoreSettings(c CoreSettings) CoreSettings {
 	default:
 		c.Theme = "system"
 	}
-	foundAccent := false
-	for _, p := range AccentPresets {
-		if p.ID == c.Accent {
-			foundAccent = true
-			break
-		}
-	}
-	if !foundAccent {
-		c.Accent = "terracotta"
-	}
+	c.Accent = AccentPresetByID(c.Accent).ID
 	switch c.UpdatePolicy {
 	case UpdatePolicyAutoRestart, UpdatePolicyAutoNotify, UpdatePolicyCheckOnly, UpdatePolicyManual:
 	default:
@@ -106,23 +98,22 @@ type Host struct {
 	features []Feature
 	byID     map[string]Feature
 
-	win        *mygo.Window
-	uiCtx      *ui.Context
-	tray       *mygo.Tray
-	quitting   bool
-	postMu     sync.Mutex
-	pending    []func()
-	route      *ui.Signal[string]
-	palette    *paletteState
-	closeTray  *ui.Signal[bool]
-	lang       *ui.Signal[string]
-	langIdx    *ui.Signal[int]
-	themeMode  *ui.Signal[string]
-	themeIdx   *ui.Signal[int]
-	accent     *ui.Signal[string]
-	policy     *ui.Signal[string]
-	updState   *ui.Signal[UpdateState]
-	statusText *ui.Signal[string]
+	win       *mygo.Window
+	uiCtx     *ui.Context
+	tray      *mygo.Tray
+	quitting  bool
+	postMu    sync.Mutex
+	pending   []func()
+	route     *ui.Signal[string]
+	palette   *paletteState
+	closeTray *ui.Signal[bool]
+	lang      *ui.Signal[string]
+	langIdx   *ui.Signal[int]
+	themeMode *ui.Signal[string]
+	themeIdx  *ui.Signal[int]
+	accent    *ui.Signal[string]
+	policy    *ui.Signal[string]
+	updState  *ui.Signal[UpdateState]
 }
 
 // NewHost builds a Host from an initialized appkit.Runtime and a slice of
@@ -155,21 +146,20 @@ func NewHost(meta Metadata, rt *appkit.Runtime[CoreSettings], features []Feature
 
 	cfg := normalizeCoreSettings(rt.Config.Get())
 	h := &Host{
-		meta:       meta,
-		rt:         rt,
-		features:   features,
-		byID:       byID,
-		route:      ui.NewSignal(initialRoute),
-		palette:    newPaletteState(),
-		closeTray:  ui.NewSignal(cfg.CloseToTray),
-		lang:       ui.NewSignal(cfg.Language),
-		langIdx:    ui.NewSignal(langToIdx(cfg.Language)),
-		themeMode:  ui.NewSignal(cfg.Theme),
-		themeIdx:   ui.NewSignal(themeToIdx(cfg.Theme)),
-		accent:     ui.NewSignal(cfg.Accent),
-		policy:     ui.NewSignal(cfg.UpdatePolicy),
-		updState:   ui.NewSignal(UpdateState{Phase: UpdIdle}),
-		statusText: ui.NewSignal(""),
+		meta:      meta,
+		rt:        rt,
+		features:  features,
+		byID:      byID,
+		route:     ui.NewSignal(initialRoute),
+		palette:   newPaletteState(),
+		closeTray: ui.NewSignal(cfg.CloseToTray),
+		lang:      ui.NewSignal(cfg.Language),
+		langIdx:   ui.NewSignal(langToIdx(cfg.Language)),
+		themeMode: ui.NewSignal(cfg.Theme),
+		themeIdx:  ui.NewSignal(themeToIdx(cfg.Theme)),
+		accent:    ui.NewSignal(cfg.Accent),
+		policy:    ui.NewSignal(cfg.UpdatePolicy),
+		updState:  ui.NewSignal(UpdateState{Phase: UpdIdle}),
 	}
 
 	h.updates = newUpdateController(struct {
@@ -232,16 +222,20 @@ func Run(meta Metadata, features []Feature) error {
 
 	h := NewHost(meta, rt, features, nil)
 	mygo.App.WhenReady(func() {
-		h.win = mygo.NewWindow(mygo.WindowOptions{
+		opts := mygo.WindowOptions{
 			Title:     h.meta.AppName,
 			Width:     h.meta.Width,
 			Height:    h.meta.Height,
 			MinWidth:  h.meta.MinWidth,
 			MinHeight: h.meta.MinHeight,
 			Content:   ui.View(h.View),
-		})
+		}
+		if runtime.GOOS == "windows" {
+			opts.TitleBarStyle = mygo.TitleBarHidden
+		}
+		h.win = mygo.NewWindow(opts)
 		h.win.OnClose(func(e *mygo.CloseEvent) {
-			if !h.quitting && h.meta.EnableTray && h.closeTray.Get() {
+			if !h.quitting && h.tray != nil && h.closeTray.Get() {
 				e.PreventDefault()
 				h.win.Hide()
 			}
@@ -291,7 +285,11 @@ func (h *Host) applyTheme() {
 	}
 	light := templateLightTheme(h.accent.Peek())
 	dark := templateDarkTheme(h.accent.Peek())
-	switch h.themeMode.Peek() {
+	mode := h.themeMode.Peek()
+	if h.win != nil && runtime.GOOS == "windows" {
+		h.win.SetWindowButtonsTheme(mygo.ThemeSource(mode))
+	}
+	switch mode {
 	case "light":
 		c.SetTheme(light)
 	case "dark":
@@ -318,7 +316,6 @@ func (h *Host) View() {
 		if h.lang.Peek() != lang {
 			h.lang.Set(lang)
 		}
-		h.statusText.Set("")
 		h.saveConfig()
 		h.refreshTrayMenu()
 	})
@@ -372,6 +369,12 @@ func (h *Host) buildTree() {
 				s.Grow(1), s.Height(s.Fill), s.MinHeight(0),
 				s.Background(s.Palette.Background),
 			).Children(func() {
+				// The controls overlay the top right. Keep scrolling content below them.
+				bar := h.uiCtx.TitleBar()
+				ui.Box().DragWindow().Style(
+					s.Height(func() float32 { return bar.Get().Height }), s.Shrink(0),
+					s.MarginRight(func() float32 { return bar.Get().Right }),
+				)
 				ui.DynamicOn(h.route.Get, func(route string) {
 					if route == routeSettings {
 						h.settingsView()
@@ -398,12 +401,13 @@ func (h *Host) sidebarView() {
 	ui.Column().Style(
 		s.Width(SidebarWidth),
 		s.Height(s.Fill),
-		s.Background(s.Palette.Selection),
+		// Use the theme surface before MyGo dims selections in inactive windows.
+		s.Background(func() s.Color { return h.uiCtx.Theme().Selection }),
 		s.BorderWidth(0, 1, 0, 0),
 		s.BorderColor(s.Palette.Border),
 	).Children(func() {
-		// Brand row.
-		ui.Row().Style(
+		// The brand remains a drag handle as the window controls change.
+		ui.Row().DragWindow().Style(
 			s.Width(s.Fill),
 			s.Padding(16, 14, 12, 16),
 			s.Gap(10),
@@ -463,11 +467,10 @@ func (h *Host) sidebarView() {
 			})
 		})
 
-		// Settings + status footer.
+		// Settings stays anchored below the scrollable navigation.
 		ui.Column().Style(
 			s.Width(s.Fill),
 			s.Padding(8),
-			s.Gap(2),
 			s.BorderWidth(1, 0, 0, 0),
 			s.BorderColor(s.Palette.Border),
 		).Children(func() {
@@ -475,35 +478,6 @@ func (h *Host) sidebarView() {
 				ID:    routeSettings,
 				Label: h.T("nav.settings"),
 				Icon:  Icons.Settings(),
-			})
-			ui.Row().Style(
-				s.Width(s.Fill),
-				s.Padding(4, 10),
-				s.Gap(6),
-				s.Align(s.Center),
-			).Children(func() {
-				ui.Text(func() string {
-					if v := h.statusText.Get(); v != "" {
-						return v
-					}
-					return h.T("nav.ready")
-				}).Style(StyleCaption, s.SingleLine(true), s.Grow(1))
-				ui.Show(func() bool {
-					return h.updState.Get().Phase == UpdReady
-				}, func() {
-					ui.Link(func() string {
-						return h.T("status.updateReady", h.updState.Get().NextVersion)
-					}, "").OnClick(func() {
-						h.updates.Relaunch()
-					})
-				}, func() {
-					ui.Text(func() string {
-						if v := h.updState.Get().CurrentVersion; v != "" {
-							return "v" + strings.TrimPrefix(v, "v")
-						}
-						return ""
-					}).Style(StyleCaption)
-				})
 			})
 		})
 	})
@@ -614,58 +588,7 @@ func (h *Host) settingsView() {
 					).Label(h.T("settings.theme")).Style(s.Height(ControlHeight))
 				})
 				ui.Divider()
-				ui.Column().Style(s.Width(s.Fill), s.Gap(10)).Children(func() {
-					ui.Column().Style(s.Gap(2)).Children(func() {
-						ui.Text(h.T("settings.accent")).Style(
-							s.FontSize(13),
-							s.FontWeight(s.Medium),
-							s.TextColor(s.Palette.Text),
-						)
-						ui.Text(h.T("settings.accentDesc")).Style(
-							s.FontSize(12),
-							s.TextColor(s.Palette.TextMuted),
-						)
-					})
-					ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(8)).Children(func() {
-						for _, p := range AccentPresets {
-							preset := p
-							label := h.T("accent." + preset.ID)
-							selected := func() bool { return h.accent.Get() == preset.ID }
-							ui.ButtonBase().Label(label).OnClick(func() {
-								h.accent.Set(preset.ID)
-							}).Style(
-								s.Padding(7, 10),
-								s.Radius(RadiusMD),
-								s.Gap(8),
-								s.Align(s.Center),
-								s.BorderWidth(1),
-								s.BorderColor(func() s.Color {
-									if selected() {
-										return s.Palette.Text
-									}
-									return s.Palette.Border
-								}),
-								s.Background(func() s.Color {
-									if selected() {
-										return s.Palette.SurfaceHover
-									}
-									return s.Transparent
-								}),
-								s.Hover(s.Background(s.Palette.SurfaceHover)),
-							).Children(func() {
-								ui.Box().Style(s.Size(14, 14), s.Radius(7), s.Background(s.Hex(preset.Hex)))
-								ui.Text(label).Style(
-									s.FontSize(12),
-									s.FontWeight(s.Medium),
-									s.TextColor(s.Palette.Text),
-								)
-								ui.Show(selected, func() {
-									Icon(Icons.Check(), 12).Style(s.TextColor(s.Palette.Text))
-								})
-							})
-						}
-					})
-				})
+				SettingRow(h.T("settings.accent"), "", h.accentControls)
 			})
 
 			// Updates
@@ -682,6 +605,55 @@ func (h *Host) settingsView() {
 			h.aboutSection()
 
 			ui.Box().Style(s.Height(SpaceXL))
+		})
+	})
+}
+
+func (h *Host) accentControls() {
+	swatch := s.Of(
+		s.Size(ControlHeight), s.Radius(ControlHeight/2),
+		s.BorderWidth(1), s.BorderColor(s.Transparent),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
+		s.Checked(s.BorderColor(s.Palette.Text)),
+	)
+	ui.Row().Style(s.Gap(SpaceXS), s.Align(s.Center)).Children(func() {
+		for _, preset := range AccentPresets {
+			color := s.LightDark(s.Hex(preset.Hex), s.Hex(preset.HexAlt))
+			ui.ButtonBase().Label(h.T("accent." + preset.ID)).
+				Checked(func() bool { return h.accent.Get() == preset.ID }).
+				OnClick(func() { h.accent.Set(preset.ID) }).Style(swatch).Children(func() {
+				ui.Box().Style(s.Size(22), s.Radius(11), s.Background(color))
+			})
+		}
+
+		open := ui.NewSignal(false)
+		custom := customAccent(h.accent.Peek())
+		label := h.T("settings.customAccent")
+		button := ui.ButtonBase().Label(label).Tooltip(label).Checked(custom != "").Expanded(open).
+			OnClick(func() { open.Set(!open.Peek()) }).Style(swatch).Children(func() {
+			fill, ink := s.Palette.SurfaceHover, s.Palette.TextMuted
+			if custom != "" {
+				fill, ink = s.Hex(custom), s.Palette.AccentText
+			}
+			ui.Box().Style(s.Size(22), s.Radius(11), s.Align(s.Center), s.Justify(s.Center), s.Background(fill)).Children(func() {
+				Icon(Icons.Plus(), 14).Style(s.TextColor(ink))
+			})
+		})
+		ui.Popover(button, open, func(panel ui.Element) {
+			value := ui.NewSignal(custom)
+			apply := func() {
+				if color := customAccent(value.Peek()); color != "" {
+					open.Set(false)
+					h.accent.Set(color)
+				}
+			}
+			panel.Style(s.Padding(SpaceMD), s.Gap(SpaceSM))
+			ui.Text(label).Style(StyleCaption)
+			ui.Row().Style(s.Gap(SpaceSM), s.Align(s.Center)).Children(func() {
+				field := ui.TextInput(value).Placeholder("#RRGGBB").OnSubmit(apply)
+				field.Label(h.T("settings.hexFormat")).Style(StyleInput, s.Width(112)).Focus()
+				ui.Button(h.T("settings.apply")).Style(StyleButton).OnClick(apply).Disabled(func() bool { return customAccent(value.Get()) == "" })
+			})
 		})
 	})
 }
@@ -787,50 +759,21 @@ func (h *Host) updatesSection() {
 }
 
 func (h *Host) aboutSection() {
-	Card(h.T("about.title"), h.T("about.desc"), func() {
-		ui.Column().Style(s.Width(s.Fill), s.Gap(6)).Children(func() {
-			ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(SpaceSM)).Children(func() {
-				ui.Text(h.meta.AppName).Style(StyleSectionTitle)
-				ui.Show(func() bool { return h.updState.Get().CurrentVersion != "" }, func() {
-					ui.Badge(func() string { return h.updState.Get().CurrentVersion })
-				})
-				ui.Spacer()
-				if h.meta.RepoURL != "" {
-					ui.Link(h.T("about.github"), h.meta.RepoURL)
-				}
+	Card("", "", func() {
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(SpaceSM)).Children(func() {
+			ui.Text(h.T("about.title")).Style(StyleSectionTitle)
+			ui.Spacer()
+			ui.Text(h.meta.AppName).Style(StyleMuted, s.SingleLine(true), s.MinWidth(0))
+			ui.Show(func() bool { return h.updState.Get().CurrentVersion != "" }, func() {
+				ui.Badge(func() string { return h.updState.Get().CurrentVersion })
 			})
-			summary := h.meta.Summary
-			if summary == "" {
-				summary = h.T("app.summary")
-			}
-			if summary != "" {
-				ui.Text(summary).Style(StyleMuted)
+			if h.meta.RepoURL != "" {
+				ui.Link(h.T("about.github"), h.meta.RepoURL)
 			}
 		})
-
-		ui.Divider()
-
-		ui.Column().Style(s.Width(s.Fill), s.Gap(10)).Children(func() {
-			ui.Column().Style(s.Gap(2)).Children(func() {
-				ui.Text(h.T("about.ecosystem")).Style(
-					s.FontSize(13),
-					s.FontWeight(s.Medium),
-					s.TextColor(s.Palette.Text),
-				)
-				ui.Text(h.T("about.ecosystemDesc")).Style(
-					s.FontSize(12),
-					s.TextColor(s.Palette.TextMuted),
-				)
-			})
-			eco := func(name, desc, url string) ui.Element {
-				return ui.Column().Style(s.Width(s.Fill), s.Gap(2)).Children(func() {
-					ui.Link(name, url)
-					ui.Text(desc).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
-				})
-			}
-			eco("Lite-Kit", h.T("about.kitDesc"), "https://github.com/11ximi/Lite-Kit")
-			eco("Lite-App-Template", h.T("about.templateDesc"), "https://github.com/11ximi/Lite-App-Template")
-		})
+		if h.meta.Summary != "" {
+			ui.Text(h.meta.Summary).Style(StyleMuted)
+		}
 	})
 }
 

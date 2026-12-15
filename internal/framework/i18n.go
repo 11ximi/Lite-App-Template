@@ -4,30 +4,25 @@ import "fmt"
 
 // Locale catalogs for this template's UI. Each entry is [English, 中文].
 var messages = map[string][2]string{
-	// App metadata
-	"app.summary": {"Pure-Go native desktop app built on MyGo, with a Claude Desktop-inspired UI.", "基于 MyGo 构建的纯 Go 原生桌面应用，采用 Claude Desktop 风格界面。"},
-
 	// Sidebar / shell
-	"nav.pages":          {"Pages", "页面"},
-	"nav.commands":       {"Commands", "命令"},
-	"nav.commandsLabel":  {"Commands (Ctrl+K)", "命令面板 (Ctrl+K)"},
-	"nav.settings":       {"Settings", "设置"},
-	"nav.ready":          {"Ready", "就绪"},
-	"nav.notFound":       {"Page not found: %s", "页面不存在：%s"},
-	"status.updateReady": {"Update %s ready — Restart", "更新 %s 已就绪，点击重启"},
+	"nav.pages":         {"Pages", "页面"},
+	"nav.commands":      {"Commands", "命令"},
+	"nav.commandsLabel": {"Commands (Ctrl+K)", "命令面板 (Ctrl+K)"},
+	"nav.settings":      {"Settings", "设置"},
+	"nav.notFound":      {"Page not found: %s", "页面不存在：%s"},
 
 	// Home
 	"home.title":          {"Welcome to %s", "欢迎使用 %s"},
-	"home.subtitle":       {"A clean, Claude Desktop-inspired starting point. Add isolated modules under internal/features/ and register them in internal/app/app.go.", "简洁的 Claude Desktop 风格起点。在 internal/features/ 下添加独立模块，并在 internal/app/app.go 中注册。"},
+	"home.subtitle":       {"Search for a command or choose a shortcut to get started.", "搜索命令，或选择下方的快捷入口。"},
 	"home.placeholder":    {"Search commands or jump to a page…", "搜索命令，或跳转到页面…"},
 	"home.hint":           {"Press Ctrl+K to open the command palette", "按 Ctrl+K 打开命令面板"},
 	"home.openPalette":    {"Open Palette", "打开命令面板"},
-	"home.workspaceTitle": {"Workspace demo", "工作区示例"},
-	"home.workspaceDesc":  {"Signals, lists, filtering", "信号、列表与筛选"},
+	"home.workspaceTitle": {"Workspace", "工作区示例"},
+	"home.workspaceDesc":  {"Add and filter tasks", "添加和筛选任务"},
 	"home.settingsTitle":  {"Settings", "设置"},
-	"home.settingsDesc":   {"Theme, tray, updates", "主题、托盘与更新"},
-	"home.paletteTitle":   {"Command palette", "命令面板"},
-	"home.paletteDesc":    {"Jump anywhere fast", "快速跳转任意位置"},
+	"home.settingsDesc":   {"Customize the app", "个性化应用"},
+	"home.paletteTitle":   {"Commands", "命令"},
+	"home.paletteDesc":    {"Find an action", "查找操作"},
 
 	// Features
 	"nav.home":                  {"Home", "主页"},
@@ -68,7 +63,9 @@ var messages = map[string][2]string{
 	"settings.themeLight":     {"Light", "浅色"},
 	"settings.themeDark":      {"Dark", "深色"},
 	"settings.accent":         {"Accent color", "强调色"},
-	"settings.accentDesc":     {"Used for primary buttons, links, focus rings and selections.", "用于主按钮、链接、焦点环与选中状态。"},
+	"settings.customAccent":   {"Custom color", "自定义颜色"},
+	"settings.hexFormat":      {"Use #RRGGBB", "格式为 #RRGGBB"},
+	"settings.apply":          {"Apply", "应用"},
 	"accent.terracotta":       {"Terracotta", "陶土"},
 	"accent.amber":            {"Amber", "琥珀"},
 	"accent.sage":             {"Sage", "鼠尾草"},
@@ -94,7 +91,7 @@ var messages = map[string][2]string{
 	"updates.statusAvailable":       {"Version %s is available.", "版本 %s 可用。"},
 	"updates.statusReady":           {"Version %s is installed. Restart %s to apply.", "版本 %s 已安装，重启 %s 后生效。"},
 	"updates.statusRolledBack":      {"Version %s failed to start; rolled back to %s.", "版本 %s 启动失败，已回退到 %s。"},
-	"updates.statusUnsupported":     {"Development builds do not check for updates.", "开发构建不检查更新。"},
+	"updates.statusUnsupported":     {"Updates are unavailable in this build.", "此版本不支持应用内更新。"},
 	"updates.check":                 {"Check for Updates", "检查更新"},
 	"updates.checkingButton":        {"Checking…", "检查中…"},
 	"updates.downloadingButton":     {"Downloading…", "下载中…"},
@@ -107,14 +104,9 @@ var messages = map[string][2]string{
 	"updates.errorCheck":            {"Couldn't check for updates.", "检查更新失败。"},
 	"updates.errorInstall":          {"Couldn't install the update.", "安装更新失败。"},
 
-	// About & Lite ecosystem
-	"about.title":         {"About", "关于"},
-	"about.desc":          {"App information and the Lite ecosystem.", "应用信息与 Lite 生态。"},
-	"about.ecosystem":     {"Lite ecosystem", "Lite 生态"},
-	"about.ecosystemDesc": {"Lite apps share a pure-Go foundation and reusable release pipelines.", "Lite 系列应用共享纯 Go 基座与可复用的发布流水线。"},
-	"about.kitDesc":       {"Foundation library: desktop runtime, auto-updater, reusable CI/release workflows and MyGo catalog sync.", "基础库：桌面运行时、自动更新、可复用 CI/发布流水线与 MyGo 目录同步。"},
-	"about.templateDesc":  {"Opinionated starter template with this Claude Desktop-inspired design, conventions and workflow.", "带有 Claude Desktop 风格设计、规范与工作流的应用模板。"},
-	"about.github":        {"GitHub", "GitHub"},
+	// About
+	"about.title":  {"About", "关于"},
+	"about.github": {"GitHub", "GitHub"},
 
 	// Command palette
 	"palette.label":          {"Command palette", "命令面板"},

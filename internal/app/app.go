@@ -13,7 +13,7 @@ import (
 var Metadata = framework.Metadata{
 	AppName:    "Lite App",
 	Slug:       "lite-app-template",
-	Summary:    "", // leave empty to use the localized template description
+	Summary:    "", // optional description below the About row
 	RepoURL:    "https://github.com/11ximi/Lite-App-Template",
 	Width:      1100,
 	Height:     720,
