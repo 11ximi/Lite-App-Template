@@ -34,8 +34,10 @@ This automatically updates `go.mod`, import paths, `internal/app/app.go`,
 ```bash
 go tool mygo keygen
 ```
-- Paste `mygo-update.pub` into `mygo.config.ts` (`updates.publicKey`)
+- Paste `mygo-update.pub` into the `publicKey` constant in `mygo.config.ts`
 - Save `mygo-update.key` into GitHub Repo Settings → Secrets → Actions as `MYGO_UPDATER_PRIVATE_KEY` (already gitignored)
+
+Leave `publicKey` empty for local builds without signed auto-updates.
 
 ## Design (Claude Desktop-inspired)
 
@@ -47,19 +49,20 @@ reuse the exported presets and helpers (`StyleCard`, `StylePageTitle`,
 `StyleMuted`, `Card`, `SettingsSection`, `SettingRow`, `SettingSwitch`, `Icons`)
 instead of importing Lite-Kit `uikit`.
 
+[View the English and Chinese screenshots in both themes](docs/screenshots/README.md)
+
 Template basics included:
 
 - **Chinese / English switching** (`internal/framework/i18n.go`) — updates the
   shell, features, settings, tray and command palette immediately.
-- **Theme & accent settings** — System / Light / Dark mode plus six built-in
-  accent presets (Terracotta default, Amber, Sage, Ocean, Plum, Rose).
+- **Theme & accent settings** — System / Light / Dark mode and six color
+  swatches. Select **+** to enter a custom `#RRGGBB` color for both themes.
 - **Updates** — manual Check for Updates button and four policies: auto update
   and restart, auto download with restart reminder, check only (no download), and
   manual only.
 - **Tern-proportioned `Ctrl+K` command palette** — centered 620×572 panel with a
   search header, category tabs, grouped result rows and keyboard hint footer.
-- **About** — app identity, version, repository link, and an introduction to the
-  Lite ecosystem (Lite-Kit foundation and Lite-App-Template).
+- **About** — app name, version and repository link in one row.
 
 ## How to Develop Features (Modular Plug-In Architecture)
 

@@ -1,39 +1,49 @@
 # TODO
 
-Remaining and follow-up work for the template. Checked items are done.
+Checked items include the verification performed for the local 0.1.0 build.
 
 ## Verification
 
-- [ ] Run a real-window smoke test on Windows and Linux/GTK (current automation
-      uses headless `ui.Tester`; the build environment lacks `libgtk-4`).
-- [ ] Confirm tray menu labels refresh when switching English / 中文.
-- [ ] Confirm Settings, Home and `Ctrl+K` palette at the minimum window size
-      (720×500) after manual resizing.
+- [x] Open native windows on Windows x64 and Linux/GTK 4. The Windows installer
+      registered a per-user uninstall entry and Start menu shortcut. The installed
+      executable matched the build by SHA-256. GTK ran under WSLg using software
+      rendering.
+- [x] Verify the Windows tray menu after switching English → 中文 → English.
+      Show, Settings and Quit changed immediately in both directions.
+- [x] Resize the Windows client area to 720×500 and check Home, Settings and
+      Ctrl+K. The panel fits at 620×452 including its footer. Regression tests
+      cover both languages and the sidebar surface when focus leaves the window.
 
 ## Update flow
 
-- [ ] Add automated tests for `auto_notify` (background download → restart
-      reminder) and `auto_restart` (automatic relaunch after ready), and verify
-      `manual` policy skips background periodic checks.
-- [ ] Smoke-test the real signed update path with `appkit.MyGoUpdateBackend`.
-- [ ] Consider moving the four update policies (`auto_restart`, `auto_notify`,
-      `check_only`, `manual`) into Lite-Kit `appkit.UpdateManager` so other Lite
-      apps can reuse them; the template currently owns
-      `internal/framework/updates.go`.
+- [x] Cover background download and the restart reminder for `auto_notify`,
+      relaunch after installation for `auto_restart`, and skipped periodic
+      checks for `manual`. See `TestBackgroundUpdatePolicies` in
+      [host_test.go](internal/framework/host_test.go).
+- [x] Exercise `appkit.MyGoUpdateBackend` in an isolated Linux build with an
+      ephemeral Ed25519 key and a local `mygo.Updater.SetSource` feed. A modified
+      archive failed signature verification. The valid 0.1.0 → 0.1.1 update
+      installed, matched the target executable hash and reported 0.1.1 on
+      relaunch. The template leaves updates disabled until a public key is set.
+- [x] Evaluate sharing the four policies with Lite-Kit. Keep them in
+      [updates.go](internal/framework/updates.go) for now. Lite-Kit v0.3.0's
+      `UpdateManager` supports gating checks but lacks the pending-download
+      state needed for `check_only`. Revisit when the foundation exposes
+      separate check and install operations.
 
 ## Theme & UI polish
 
-- [ ] Optional: custom accent color input (hex field or `ui.ColorPicker`) beyond
-      the six built-in presets.
-- [ ] Optional: revisit Home content once the template's default product story
-      settles (current suggestions are starter tiles only).
-- [ ] Optional: add a curated screenshot baseline (Home / Settings / palette,
-      light & dark, English & 中文) to CI or docs.
+- [x] Accept a custom `#RRGGBB` accent alongside the six presets and persist it
+      across light and dark themes.
+- [x] Refresh Home shortcuts for narrow windows and pass the search text into
+      the command palette on Enter or button click.
+- [x] Add [Home, Settings and palette screenshots](docs/screenshots/README.md)
+      for both themes and languages.
 
 ## Cross-repo follow-ups
 
 - [ ] Re-migrate Lite WSL to MyGo 1.0 through the Lite-Kit foundation (`appkit`
       + MyGo version bump) while preserving its original visual design instead
       of adopting this template's shell.
-- [ ] Keep Lite-App-Template as the owner of project conventions and
-      `docs/WORKFLOW.md`; Lite-Kit remains the foundation library only.
+- [x] Keep Lite-App-Template as the owner of project conventions and
+      [docs/WORKFLOW.md](docs/WORKFLOW.md). Lite-Kit supplies the foundation.
