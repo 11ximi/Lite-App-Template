@@ -1,104 +1,20 @@
-# Lite-App-Template
+# Lite-App-Template（已归档 / Archived）
 
-Turnkey pure-Go desktop application template (GitHub Template) built on
-[MyGo](https://github.com/egoist/mygo) (Native UI, `CGO_ENABLED=0`) with a
-**Claude Desktop-inspired design** and [Lite-Kit](https://github.com/11ximi/Lite-Kit)
-as the UI-free `appkit` foundation.
+本模板已停止维护并归档。新应用请直接使用官方脚手架或
+[awesememygo.dev](https://awesememygo.dev) 收录的模板：
 
-Click **"Use this template"** (or run `gh repo create`) and start writing
-business features in minutes—warm sidebar shell, system tray, `Ctrl+K` command
-palette, persistent settings, rotating logs, single-instance lock, signed
-auto-updates, Git workflow, and multi-platform GitHub Releases are already wired.
+- 官方脚手架：`bunx mygo-cli init my-app`
+- 官方文档：https://github.com/egoist/mygo/tree/main/docs
+- 生态目录（模板 / UI 组件 / 插件 / 状态管理 / AI 工具）：https://awesememygo.dev
 
-> **Existing projects:** you do **not** have to adopt this template or copy its
-> shell/design. Upgrade through the Lite-Kit foundation (MyGo version bump,
-> optional `appkit`/`uikit` primitives) and keep your own product design. This
-> template owns the starter layout, design, scaffolding, and `docs/WORKFLOW.md`.
+## 为什么归档
 
-## Quickstart (3 Steps)
+模板此前围绕 `Lite-Kit` 维护了一套自有的宿主壳层、更新控制器、设计系统与
+发布工作流；这些能力现在由 MyGo 官方（`mygo/ui`、`mygo/plugins/updater`、
+`mygo.App.Path`、`mygo.App.RequestSingleInstanceLock`、`mygo/i18n`）与
+awesememygo 生态覆盖，单独维护一个模板只会与官方及社区模板分叉。
 
-### 1. Create a new app from this template
-```bash
-gh repo create 11ximi/Lite-Notes --template 11ximi/Lite-App-Template --public --clone
-cd Lite-Notes
-```
+已有的 Lite 系列应用（如 Lite-WSL）保留各自的界面设计与功能模块，直接使用
+MyGo 官方 API 与插件，无需本模板或任何 Lite 专属基础库。
 
-### 2. Personalize identity & verify build
-```bash
-make init NAME="Lite Notes" MODULE="github.com/11ximi/Lite-Notes"
-```
-This automatically updates `go.mod`, import paths, `internal/app/app.go`,
-`mygo.config.ts`, `CHANGELOG.md`, and docs, then runs `go mod tidy` and `make check`.
-
-### 3. Enable signed auto-updates (optional, 1 minute)
-```bash
-go tool mygo keygen
-```
-- Paste `mygo-update.pub` into the `publicKey` constant in `mygo.config.ts`
-- Save `mygo-update.key` into GitHub Repo Settings → Secrets → Actions as `MYGO_UPDATER_PRIVATE_KEY` (already gitignored)
-
-Leave `publicKey` empty for local builds without signed auto-updates.
-
-## Design (Claude Desktop-inspired)
-
-The template ships its own design system in `internal/framework/design.go`:
-warm ivory canvas, beige sidebar, terracotta accent, rounded cards, quiet borders,
-plus matching light/dark `ui.Theme` overrides. The Home page uses a centered
-greeting, composer-style command card, and equal-sized suggestion tiles. Features
-reuse the exported presets and helpers (`StyleCard`, `StylePageTitle`,
-`StyleMuted`, `Card`, `SettingsSection`, `SettingRow`, `SettingSwitch`, `Icons`)
-instead of importing Lite-Kit `uikit`.
-
-[View the English and Chinese screenshots in both themes](docs/screenshots/README.md)
-
-Template basics included:
-
-- **Chinese / English switching** (`internal/framework/i18n.go`) — updates the
-  shell, features, settings, tray and command palette immediately.
-- **Theme & accent settings** — System / Light / Dark mode and six color
-  swatches. Select **+** to enter a custom `#RRGGBB` color for both themes.
-- **Updates** — manual Check for Updates button and four policies: auto update
-  and restart, auto download with restart reminder, check only (no download), and
-  manual only.
-- **Tern-proportioned `Ctrl+K` command palette** — centered 620×572 panel with a
-  search header, category tabs, grouped result rows and keyboard hint footer.
-- **About** — app name, version and repository link in one row.
-
-## How to Develop Features (Modular Plug-In Architecture)
-
-```text
-internal/
-├── framework/          # Desktop host + Claude Desktop-inspired design system — touch rarely
-├── features/           # 👈 Write your business features here (1 isolated package per feature)
-│   ├── home/
-│   └── demo/           # Reference example (SearchField + List + CommandProvider + SettingsProvider)
-└── app/
-    └── app.go          # Register features in RegisterFeatures() — 1 line per feature
-```
-
-Implement `framework.Feature` (and optionally `CommandProvider`, `SettingsProvider`,
-`BadgeFeature`, `SectionedFeature`), then add one line in `internal/app/app.go`:
-
-```go
-func RegisterFeatures() []framework.Feature {
-    return []framework.Feature{
-        home.New(),
-        myfeature.New(), // automatically gets sidebar item, Ctrl+K entry, and settings slot
-    }
-}
-```
-
-## Common Commands
-
-```bash
-make dev     # Run with live reload (`go tool mygo dev`)
-make test    # Run pure-Go headless tests (`CGO_ENABLED=0 go test`)
-make check   # Full pre-commit gate (tests + Linux build + Windows cross-build + mygo vet)
-make build   # Build native desktop bundle (`go tool mygo build`)
-```
-
-## Release Flow
-
-See [RELEASING.md](RELEASING.md). Pushing a matching tag (`git tag v0.1.0 && git push origin v0.1.0`)
-triggers `.github/workflows/release.yml` (backed by `11ximi/Lite-Kit`), creating
-a Draft Release with `CHANGELOG.md` notes, installers, and signed auto-update manifests.
+历史内容保留在 git 历史与已发布 tag 中，仅供查阅，不再更新。

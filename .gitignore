@@ -1,9 +1,0 @@
-*.exe
-*.out
-*.test
-.DS_Store
-build/
-dist/
-go.work
-go.work.sum
-mygo-update.key
